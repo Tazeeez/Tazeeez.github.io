@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarif Aziz | Film, 3D and computer vision</title>
+<meta name="claude:search" content="A cinematic, scroll-driven personal portfolio. The page opens in a dark edit suite; scrolling dollies the camera through a monitor into a 3D landscape that changes from wireframe to clay render to a tracked point cloud with camera frustums, with letterbox bars and film grain. Below the film are plain sections for about, projects, experience, skills and contact.">
+<meta name="description" content="Portfolio of Tarif Aziz, final-year Computer Science (AI) student at Brunel University London, interested in film, 3D and computer vision.">
+<style>
+:root{--bg:#0d0d0f;--surface:#151518;--ink:#ece6da;--muted:#a8a196;--line:#2b2a27;--accent:#e0a458;--bar:clamp(44px,6.5vh,60px);--pad:max(5vw,24px);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+p{margin:0 0 14px}
+.wrap{width:min(1040px,90vw);margin:0 auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#000;padding:8px 12px;z-index:60}
+.skip:focus{left:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<style>
+.nav{position:fixed;top:0;left:0;right:0;height:var(--bar);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--pad);background:rgba(5,5,6,.9)}
+.nav a.name{font-family:var(--serif);font-weight:600;color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
+.nav li a{color:var(--muted);text-decoration:none;font-size:.88rem}
+.nav li a:hover{color:var(--ink)}
+@media (max-width:640px){.nav ul{gap:12px}.nav li a{font-size:.78rem}.nav li:nth-child(n+4){display:none}}
+</style>
+<header class="nav">
+  <a class="name" href="#top">Tarif Aziz</a>
+  <nav aria-label="Primary"><ul>
+    <li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#experience">Experience</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li>
+  </ul></nav>
+</header>
+
+<style>
+#film{position:relative;height:760vh}
+.frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050506}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{position:absolute;left:0;right:0;height:var(--bar);background:#000;z-index:5}
+.bar.t{top:0}.bar.b{bottom:0}
+.vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6) 100%)}
+.grain{position:absolute;inset:-20%;z-index:6;pointer-events:none;background-image:var(--grain);opacity:.1;animation:grain .8s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+#flash{position:absolute;inset:0;z-index:7;background:#fff1da;opacity:0;pointer-events:none}
+.cue{position:absolute;z-index:8;left:var(--pad);bottom:calc(var(--bar) + 7vh);max-width:30rem;opacity:0;visibility:hidden;pointer-events:none;text-shadow:0 1px 16px rgba(0,0,0,.7)}
+.cue.right{left:auto;right:var(--pad);text-align:right}
+.cue .kicker{font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.cue h1,.cue h2{font-size:clamp(2.4rem,7vw,5rem);margin-bottom:10px}
+.cue p.line{color:var(--ink);opacity:.86;max-width:26rem;margin:0}
+.cue.right p.line{margin-left:auto}
+.cue.end{left:0;right:0;bottom:auto;top:0;margin:auto;height:fit-content;inset-block:0;width:min(38rem,88vw);text-align:center}
+.cue.end p.line{margin:0 auto 22px}
+.cue.end::before{content:"";position:absolute;inset:-70px -60px;z-index:-1;background:radial-gradient(ellipse at center,rgba(5,5,6,.72),rgba(5,5,6,0) 70%)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-block;padding:10px 18px;border:1px solid rgba(236,230,218,.7);border-radius:4px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem;background:rgba(0,0,0,.35)}
+.btn:hover{background:var(--ink);color:#000}
+#hint{position:absolute;z-index:8;left:0;right:0;bottom:calc(var(--bar) + 2.4vh);text-align:center;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.no-3d #film{height:100vh}
+.no-3d .frame{background:radial-gradient(900px 500px at 70% 40%,#1c1713,#050506)}
+@media (max-width:640px){.cue h1,.cue h2{font-size:clamp(2.1rem,11vw,3rem)}.cue .line{font-size:.95rem}}
+</style>
+<noscript><style>#film{display:none}</style><div class="wrap" style="padding:90px 0 20px"><h1>Tarif Aziz</h1><p>Film, 3D and computer vision. Please turn on JavaScript to see the opening sequence.</p></div></noscript>
+<section id="film" aria-label="Opening sequence">
+  <div class="frame" id="frame" role="img" aria-label="Camera moves through a monitor in an edit suite into a 3D landscape that changes from a wireframe model to a clay render to a tracked point cloud.">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="vig"></div>
+    <div class="bar t"></div><div class="bar b"></div>
+    <div class="grain"></div>
+    <div id="flash"></div>
+
+    <div class="cue" data-a="-1" data-b="0.085">
+      <p class="kicker">Portfolio</p>
+      <h1>Tarif Aziz</h1>
+      <p class="line">Film, 3D and computer vision</p>
+    </div>
+    <div class="cue" data-a="0.12" data-b="0.27">
+      <p class="kicker">Scene one</p>
+      <p class="line" style="font-family:var(--serif);font-size:1.5rem;line-height:1.3">I work where film, 3D and computer vision meet.</p>
+    </div>
+    <div class="cue" data-a="0.46" data-b="0.6">
+      <p class="kicker">01</p><h2>Model</h2>
+      <p class="line">Meshes, topology and form: the structure underneath a scene.</p>
+    </div>
+    <div class="cue right" data-a="0.64" data-b="0.78">
+      <p class="kicker">02</p><h2>Light</h2>
+      <p class="line">Materials, lighting and the look of a shot.</p>
+    </div>
+    <div class="cue" data-a="0.8" data-b="0.925">
+      <p class="kicker">03</p><h2>See</h2>
+      <p class="line">Computer vision: tracking features and recovering structure and camera pose from video.</p>
+    </div>
+    <div class="cue end" data-a="0.945" data-b="2">
+      <p class="kicker">End of take</p>
+      <h2>Tarif Aziz</h2>
+      <p class="line">Final-year Computer Science (AI) student at Brunel University London. My work is below.</p>
+      <div class="btns">
+        <a class="btn" href="#projects">Projects</a>
+        <a class="btn" href="Tarif_Aziz_CV.pdf">Download CV</a>
+        <a class="btn" href="https://github.com/Tarif202">GitHub</a>
+        <a class="btn" href="https://linkedin.com/in/tarifazizzz">LinkedIn</a>
+      </div>
+    </div>
+    <div id="hint">Scroll</div>
+  </div>
+</section>
+
+<main id="main">
+
+<style>
+section.block{padding:84px 0;border-top:1px solid var(--line);scroll-margin-top:var(--bar)}
+section.block h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin-bottom:28px}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:48px}
+.facts{margin:0;display:grid;gap:14px;align-content:start}
+.facts dt{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.facts dd{margin:2px 0 0}
+@media (max-width:760px){.two{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="block" id="about">
+  <div class="wrap">
+    <h2>About</h2>
+    <div class="two">
+      <div>
+        <p>I'm in the final year of a BSc (Hons) in Computer Science (Artificial Intelligence) at Brunel University London, predicted a First. The course is four years long and includes a 12-month industrial placement.</p>
+        <p>On placement I developed and supported Dynamics 365 and Power Platform solutions in a live business environment, working in an Agile team with C# Dataverse plug-ins, SQL and Azure DevOps.</p>
+        <p>I'm especially interested in film production, 3D modelling and computer vision. My dissertation looks at colour grading for video.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Studying</dt><dd>BSc (Hons) Computer Science (AI), 2023 to 2027</dd></div>
+        <div><dt>Placement</dt><dd>Veriforce Ltd, Cardiff, June 2025 to May 2026</dd></div>
+        <div><dt>Dissertation</dt><dd>Transformer-based temporally consistent video colour grading</dd></div>
+        <div><dt>Based in</dt><dd>Uxbridge, London</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+.proj,.job{display:grid;grid-template-columns:200px 1fr;gap:6px 40px;padding:26px 0;border-top:1px solid var(--line)}
+.proj:first-of-type,.job:first-of-type{border-top:0;padding-top:0}
+.meta,.when{color:var(--muted);font-size:.9rem}
+.proj h3{font-size:1.35rem;margin-bottom:8px}
+.proj p{max-width:40rem;margin:0 0 8px}
+.stack{color:var(--muted);font-size:.9rem}
+.job h3{font-size:1.2rem;margin-bottom:2px}
+.job .org{color:var(--muted);margin:0 0 10px}
+.job ul{margin:0;padding-left:18px}
+.job li{margin:5px 0;max-width:44rem}
+@media (max-width:760px){.proj,.job{grid-template-columns:1fr}}
+</style>
+<section class="block" id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <article class="proj">
+      <div class="meta">Final-year dissertation<br>In progress</div>
+      <div>
+        <h3>Transformer-based temporally consistent video colour grading</h3>
+        <p>Grading each video frame on its own can make colour flicker from one frame to the next. This project studies Transformer-based approaches that keep colour grading consistent across time.</p>
+        <div class="stack">Computer vision, Transformers, video, colour science</div>
+      </div>
+    </article>
+    <article class="proj">
+      <div class="meta">Veriforce placement</div>
+      <div>
+        <h3>Documentation automation</h3>
+        <p>Built an automation that documented 300+ production sales sequences in Confluence, saving 800+ hours of manual work and cutting documentation time by 95%.</p>
+        <div class="stack">Automation, Confluence</div>
+      </div>
+    </article>
+    <article class="proj">
+      <div class="meta">Veriforce placement</div>
+      <div>
+        <h3>Copilot AI agent proof of concept</h3>
+        <p>Engineered a proof of concept to merge 11,000+ duplicate records, using SQL Server queries to find and filter matching client profiles, and presented the results to senior stakeholders.</p>
+        <div class="stack">AI agent, SQL Server, data quality</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="block" id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <article class="job">
+      <div class="when">June 2025 to May 2026</div>
+      <div>
+        <h3>Systems Academy Intern, Industrial Placement</h3>
+        <p class="org">Veriforce Ltd, Cardiff</p>
+        <ul>
+          <li>Developed 10+ server-side C# Dataverse plug-ins extending core Dynamics 365 functionality for business-critical workflows.</li>
+          <li>Worked with Business Analysts and QA across the full software development lifecycle for 7+ brands and 20+ products, using Azure DevOps for version control across 26 bi-weekly release cycles.</li>
+          <li>Investigated and resolved 3+ defects in the live Dynamics 365 environment, including fields not updating correctly under specific criteria.</li>
+          <li>Refactored 7+ critical JavaScript codebases, removing 15+ legacy feature flags and running unit tests.</li>
+          <li>Worked on an existing Azure Service Bus integration with Dynamics 365 as part of the release cycles.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="job">
+      <div class="when">June 2026 to August 2026</div>
+      <div>
+        <h3>Activity Leader</h3>
+        <p class="org">Anglo, London</p>
+        <ul>
+          <li>Led groups of international students on full-day excursions and delivered workshops.</li>
+          <li>Monitored participation and wellbeing and escalated concerns to the programme team.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="job">
+      <div class="when">September 2026 to present</div>
+      <div>
+        <h3>Front of House Team Member</h3>
+        <p class="org">Wagamama, Hampstead</p>
+        <ul>
+          <li>Served 25+ guests at a time in a high-volume dining room and trained new staff on menu knowledge and order management systems.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:30px;margin-bottom:38px}
+.skills h3{font-size:1.05rem;margin-bottom:6px}
+.skills p{margin:0;color:var(--muted)}
+.certs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.certs li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.certs .state{color:var(--muted);font-size:.9rem}
+</style>
+<section class="block" id="skills">
+  <div class="wrap">
+    <h2>Skills and certifications</h2>
+    <div class="skills">
+      <div><h3>Languages</h3><p>C#, JavaScript, Python, Java, SQL, FetchXML</p></div>
+      <div><h3>Microsoft and cloud</h3><p>Dynamics 365, Power Platform (Power Apps, Power Automate), Dataverse, Azure DevOps, Azure Service Bus</p></div>
+      <div><h3>Tools and practice</h3><p>Git, Jira, CI/CD, unit testing (Jasmine), Agile and Scrum, PowerShell, HTML, CSS, XML</p></div>
+    </div>
+    <ul class="certs">
+      <li><span>Microsoft Power Platform Fundamentals (PL-900)</span><span class="state">Certified</span></li>
+      <li><span>Agile Foundations</span><span class="state">Certified</span></li>
+      <li><span>Salesforce Administrator</span><span class="state">In progress, aiming for January 2027</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.contact p{max-width:36rem;color:var(--muted)}
+.contact ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.contact li span{display:inline-block;width:90px;color:var(--muted);font-size:.9rem}
+</style>
+<section class="block contact" id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p>I'm looking for graduate roles starting after I finish my degree in June 2027. The best way to reach me is by email or LinkedIn.</p>
+    <ul>
+      <li><span>Email</span><a href="mailto:tarif.aziz4170@gmail.com">tarif.aziz4170@gmail.com</a></li>
+      <li><span>LinkedIn</span><a href="https://linkedin.com/in/tarifazizzz">linkedin.com/in/tarifazizzz</a></li>
+      <li><span>GitHub</span><a href="https://github.com/Tarif202">github.com/Tarif202</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.85rem}
+</style>
+<footer><div class="wrap">&copy; 2026 Tarif Aziz</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var forced = qs.has('p') ? Math.max(0, Math.min(1, parseFloat(qs.get('p')) || 0)) : null;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var film = document.getElementById('film');
+  var frameEl = document.getElementById('frame');
+  var canvas = document.getElementById('gl');
+  var flash = document.getElementById('flash');
+  var hint = document.getElementById('hint');
+  var cues = [].slice.call(document.querySelectorAll('.cue'));
+  var CROSS = 0.335;
+
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function smooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+
+  // Film grain tile.
+  (function () {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d'), d = x.createImageData(128, 128);
+    for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0);
+    frameEl.style.setProperty('--grain', 'url(' + c.toDataURL() + ')');
+  })();
+
+  function updateUI(p) {
+    cues.forEach(function (el) {
+      var a = parseFloat(el.dataset.a), b = parseFloat(el.dataset.b);
+      var o = clamp((p - a) / 0.025, 0, 1) * clamp((b - p) / 0.025, 0, 1);
+      el.style.opacity = o;
+      el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+      el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
+      if (!el.classList.contains('end')) el.style.transform = 'translateY(' + ((1 - o) * 12) + 'px)';
+    });
+    var up = smooth((p - (CROSS - 0.06)) / 0.05);
+    var down = 1 - smooth((p - (CROSS + 0.005)) / 0.045);
+    flash.style.opacity = p < CROSS ? up : down;
+    hint.style.opacity = clamp(1 - p / 0.04, 0, 1);
+  }
+
+  if (!window.THREE) {
+    document.body.classList.add('no-3d');
+    updateUI(0);
+    return;
+  }
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch (err) {
+    document.body.classList.add('no-3d');
+    updateUI(0);
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+  renderer.localClippingEnabled = true;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.02, 500);
+  var studio = new THREE.Group(), world = new THREE.Group();
+  scene.add(studio); scene.add(world);
+
+  /* ---------- Studio: desk, monitor, wall ---------- */
+  function std(color, rough) { return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.8 : rough, metalness: 0.05 }); }
+  function box(w, h, d, mat, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); studio.add(m); return m; }
+
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), std(0x0d0d0f, 0.9));
+  floor.rotation.x = -Math.PI / 2; studio.add(floor);
+  var wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), std(0x101012, 0.95));
+  wall.position.set(0, 5, -0.5); studio.add(wall);
+  var foamMat = std(0x18181b, 1);
+  for (var r = 0; r < 4; r++) for (var cI = -6; cI <= 6; cI++) {
+    var shade = 0.85 + ((r * 7 + cI * 3 + 40) % 5) * 0.06;
+    var fm = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.07), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1a1a1d).multiplyScalar(shade), roughness: 1 }));
+    fm.position.set(cI * 0.6, 0.95 + r * 0.6, -0.42); studio.add(fm);
+  }
+  box(3.2, 0.05, 1.15, std(0x2b2118, 0.55), 0, 0.725, 0.2);
+  box(0.06, 0.7, 0.06, std(0x1a1a1c, 0.7), -1.45, 0.35, -0.2);
+  box(0.06, 0.7, 0.06, std(0x1a1a1c, 0.7), 1.45, 0.35, 0.6);
+  box(1.58, 0.92, 0.05, std(0x08080a, 0.4), 0, 1.3, -0.005);
+  box(0.07, 0.3, 0.05, std(0x111113, 0.5), 0, 0.9, -0.06);
+  box(0.42, 0.02, 0.22, std(0x111113, 0.5), 0, 0.76, -0.03);
+  box(0.5, 0.022, 0.16, std(0x141416, 0.6), 0.05, 0.762, 0.5);
+  box(0.06, 0.03, 0.1, std(0x141416, 0.6), 0.55, 0.765, 0.52);
+
+  // Clapperboard on the desk.
+  var cb = document.createElement('canvas'); cb.width = 320; cb.height = 220;
+  (function () {
+    var x = cb.getContext('2d');
+    x.fillStyle = '#111'; x.fillRect(0, 0, 320, 220);
+    x.strokeStyle = '#eee'; x.lineWidth = 3;
+    x.strokeRect(10, 10, 300, 200);
+    x.fillStyle = '#eee'; x.font = 'bold 26px sans-serif';
+    x.fillText('PORTFOLIO', 24, 52); x.font = '20px sans-serif';
+    x.fillText('SCENE  01', 24, 100); x.fillText('TAKE  01', 24, 140); x.fillText('DIR.  T. AZIZ', 24, 180);
+  })();
+  var cbTex = new THREE.CanvasTexture(cb); cbTex.encoding = THREE.sRGBEncoding;
+  var clap = new THREE.Group();
+  var cbBody = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.02), new THREE.MeshStandardMaterial({ map: cbTex, roughness: 0.7 }));
+  clap.add(cbBody);
+  var st = document.createElement('canvas'); st.width = 256; st.height = 40;
+  (function () {
+    var x = st.getContext('2d'); x.fillStyle = '#111'; x.fillRect(0, 0, 256, 40);
+    x.fillStyle = '#eee';
+    for (var i = -2; i < 12; i++) { x.beginPath(); x.moveTo(i * 26, 40); x.lineTo(i * 26 + 14, 40); x.lineTo(i * 26 + 34, 0); x.lineTo(i * 26 + 20, 0); x.fill(); }
+  })();
+  var stTex = new THREE.CanvasTexture(st); stTex.encoding = THREE.sRGBEncoding;
+  var stick = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.022), new THREE.MeshStandardMaterial({ map: stTex, roughness: 0.7 }));
+  stick.position.set(0, 0.15, 0.01); stick.rotation.z = 0.28; stick.geometry.translate(0.1, 0, 0); stick.position.x = -0.1;
+  clap.add(stick);
+  clap.position.set(0.98, 0.86, 0.45); clap.rotation.set(-0.35, -0.5, 0.02);
+  studio.add(clap);
+
+  // The monitor screen: a small edit suite drawn on a canvas.
+  var SW = 1536, SH = 864;
+  var sc = document.createElement('canvas'); sc.width = SW; sc.height = SH;
+  var sx = sc.getContext('2d');
+  var stex = new THREE.CanvasTexture(sc); stex.encoding = THREE.sRGBEncoding; stex.anisotropy = 8;
+  var screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.84), new THREE.MeshBasicMaterial({ map: stex, toneMapped: false }));
+  screenMesh.position.set(0, 1.3, 0.021); studio.add(screenMesh);
+
+  function landscape(x, y, w, h, sun) {
+    sx.save(); sx.beginPath(); sx.rect(x, y, w, h); sx.clip();
+    var g = sx.createLinearGradient(0, y, 0, y + h * 0.65);
+    g.addColorStop(0, '#6f93c4'); g.addColorStop(1, '#efc99a');
+    sx.fillStyle = g; sx.fillRect(x, y, w, h);
+    sx.fillStyle = '#fff1cc'; sx.beginPath(); sx.arc(x + w * (0.2 + 0.6 * sun), y + h * 0.4, h * 0.08, 0, 7); sx.fill();
+    function hills(base, amp, freq, ph, col) {
+      sx.fillStyle = col; sx.beginPath(); sx.moveTo(x, y + h);
+      for (var i = 0; i <= w; i += 10) sx.lineTo(x + i, y + h * base + Math.sin(i / w * freq + ph) * h * amp);
+      sx.lineTo(x + w, y + h); sx.closePath(); sx.fill();
+    }
+    hills(0.62, 0.05, 7, 0.4, '#6e8f7c'); hills(0.75, 0.06, 5, 2.1, '#3f6a54'); hills(0.9, 0.04, 9, 4, '#243d2d');
+    sx.fillStyle = '#000'; sx.fillRect(x, y, w, h * 0.12); sx.fillRect(x, y + h * 0.88, w, h * 0.12);
+    sx.restore();
+  }
+  function drawScreen(t) {
+    sx.fillStyle = '#0c0d10'; sx.fillRect(0, 0, SW, SH);
+    sx.fillStyle = '#14161b'; sx.fillRect(0, 0, SW, 44);
+    sx.fillStyle = '#7d8590'; sx.font = '20px sans-serif'; sx.fillText('Scene 01  |  Take 01  |  Edit', 24, 29);
+    sx.fillStyle = '#e0a458'; sx.beginPath(); sx.arc(SW - 30, 22, 7, 0, 7); sx.fill();
+    // preview
+    landscape(60, 70, 820, 450, (t * 0.08) % 1);
+    sx.strokeStyle = '#2b2f37'; sx.lineWidth = 2; sx.strokeRect(60, 70, 820, 450);
+    // inspector
+    sx.fillStyle = '#12141a'; sx.fillRect(920, 70, 556, 450);
+    sx.fillStyle = '#7d8590'; sx.font = '20px sans-serif';
+    var labels = ['Exposure', 'Contrast', 'Temperature', 'Tint', 'Saturation'];
+    for (var i = 0; i < labels.length; i++) {
+      var yy = 120 + i * 70;
+      sx.fillStyle = '#7d8590'; sx.fillText(labels[i], 950, yy);
+      sx.fillStyle = '#242830'; sx.fillRect(1150, yy - 14, 280, 6);
+      sx.fillStyle = '#e0a458'; sx.beginPath(); sx.arc(1150 + 140 + Math.sin(t * 0.6 + i * 1.3) * 90, yy - 11, 9, 0, 7); sx.fill();
+    }
+    // timeline
+    sx.fillStyle = '#101216'; sx.fillRect(60, 560, 1416, 270);
+    var cols = ['#3d5a73', '#5b6b4a', '#7a5a3a', '#4a4f6b'];
+    for (var tr = 0; tr < 4; tr++) {
+      var cx = 70 + ((tr * 97) % 60), k = 0;
+      while (cx < 1460) {
+        var wd = 120 + ((k * 53 + tr * 41) % 170);
+        sx.fillStyle = cols[(k + tr) % cols.length]; sx.fillRect(cx, 580 + tr * 56, Math.min(wd, 1460 - cx), 44);
+        cx += wd + 6; k++;
+      }
+    }
+    var ph = 60 + ((t * 70) % 1400);
+    sx.fillStyle = '#ffffff'; sx.fillRect(ph, 560, 3, 270);
+    stex.needsUpdate = true;
+  }
+  drawScreen(1.5);
+
+  // Studio lights.
+  studio.add(new THREE.AmbientLight(0x8a93a8, 0.22));
+  var key = new THREE.SpotLight(0xffd2a0, 1.5, 14, 0.7, 0.8, 1.2); key.position.set(-2.8, 3.3, 2.4); key.target.position.set(0, 1.1, 0);
+  studio.add(key); studio.add(key.target);
+  var glow = new THREE.PointLight(0x9cc2ff, 0.9, 4.5, 2); glow.position.set(-0.2, 1.3, 0.6); studio.add(glow);
+  var rim = new THREE.PointLight(0xff9a4a, 0.7, 6, 2); rim.position.set(3, 1.7, 0.2); studio.add(rim);
+
+  /* ---------- World: terrain shown as wireframe, clay render and tracked points ---------- */
+  function sm(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function terrainY(x, z) {
+    var f = 0.5 + 0.5 * (0.55 * Math.sin(0.11 * x + 1.3) * Math.cos(0.09 * z + 0.7) + 0.3 * Math.sin(0.23 * x + 0.5 * z + 2) + 0.15 * Math.sin(0.41 * x - 0.37 * z + 4));
+    var A = 0.35 + 3.8 * sm(4, 28, Math.abs(x));
+    return -2.2 + A * f;
+  }
+  function C(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+  function makeTerrain(sx, sz) {
+    var g = new THREE.PlaneGeometry(80, 100, sx, sz);
+    g.rotateX(-Math.PI / 2); g.translate(0, 0, -50);
+    var pp = g.attributes.position;
+    for (var q = 0; q < pp.count; q++) pp.setY(q, terrainY(pp.getX(q), pp.getZ(q)));
+    g.computeVertexNormals();
+    return g;
+  }
+  var tg = makeTerrain(56, 70);
+  var tgFine = makeTerrain(110, 138);
+  var tp = tgFine.attributes.position, tcol = [];
+  var cLow = C(0x2a4a55), cHigh = C(0xe2cfa3), ctmp = new THREE.Color();
+  for (var i = 0; i < tp.count; i++) {
+    ctmp.copy(cLow).lerp(cHigh, clamp((tp.getY(i) + 2.2) / 3.2, 0, 1));
+    tcol.push(ctmp.r, ctmp.g, ctmp.b);
+  }
+  function zPlanes(zNear, zFar) {
+    return [new THREE.Plane(new THREE.Vector3(0, 0, -1), -zNear), new THREE.Plane(new THREE.Vector3(0, 0, 1), zFar)];
+  }
+  var wire = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: C(0xe9dfc8), wireframe: true, transparent: true, opacity: 0.6, clippingPlanes: zPlanes(0, 40) }));
+  var solid = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color: C(0x8a8378), roughness: 0.95, flatShading: true, clippingPlanes: zPlanes(-30, 64), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  var pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', tp.clone());
+  pg.setAttribute('color', new THREE.Float32BufferAttribute(tcol, 3));
+  var pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.12, vertexColors: true, sizeAttenuation: true, clippingPlanes: zPlanes(-58, 100) }));
+  world.add(wire); world.add(solid); world.add(pts);
+
+  // Feature markers, like a tracker.
+  var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var tv = [];
+  for (var k = 0; k < 110; k++) {
+    var mx = (rnd() - 0.5) * 30, mz = -58 - rnd() * 40, my = terrainY(mx, mz) + 0.06, s = 0.3;
+    tv.push(mx - s, my, mz, mx + s, my, mz, mx, my - s, mz, mx, my + s, mz, mx, my, mz - s, mx, my, mz + s);
+  }
+  var tgeo = new THREE.BufferGeometry(); tgeo.setAttribute('position', new THREE.Float32BufferAttribute(tv, 3));
+  world.add(new THREE.LineSegments(tgeo, new THREE.LineBasicMaterial({ color: C(0xe0a458) })));
+
+  // Camera frustums on an arc around the point cloud.
+  var centre = new THREE.Vector3(0, -1.4, -80), fpos = [];
+  function frustum() {
+    var v = [0, 0, 0, -0.5, -0.35, 1.1, 0, 0, 0, 0.5, -0.35, 1.1, 0, 0, 0, 0.5, 0.35, 1.1, 0, 0, 0, -0.5, 0.35, 1.1,
+      -0.5, -0.35, 1.1, 0.5, -0.35, 1.1, 0.5, -0.35, 1.1, 0.5, 0.35, 1.1, 0.5, 0.35, 1.1, -0.5, 0.35, 1.1, -0.5, 0.35, 1.1, -0.5, -0.35, 1.1];
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: C(0xf1e8d6) }));
+  }
+  for (var f = 0; f < 7; f++) {
+    var ang = -1.35 + f * 0.45, fr = frustum();
+    fr.position.set(8 * Math.sin(ang), 1.2 + 0.3 * Math.sin(f * 1.7), -80 + 8 * Math.cos(ang));
+    fr.lookAt(centre); world.add(fr); fpos.push(fr.position.x, fr.position.y, fr.position.z);
+  }
+  var tr = new THREE.BufferGeometry(); tr.setAttribute('position', new THREE.Float32BufferAttribute(fpos, 3));
+  world.add(new THREE.Line(tr, new THREE.LineBasicMaterial({ color: C(0xe0a458), transparent: true, opacity: 0.7 })));
+
+  // Sky dome and sun.
+  var skyG = new THREE.SphereGeometry(300, 24, 16), skyP = skyG.attributes.position, skyC = [];
+  var cTop = C(0x06090e), cHor = C(0x4d3b30), cB = C(0x08090c);
+  for (var j = 0; j < skyP.count; j++) {
+    var yy = skyP.getY(j) / 300;
+    if (yy >= 0) ctmp.copy(cHor).lerp(cTop, Math.pow(yy, 0.5)); else ctmp.copy(cHor).lerp(cB, Math.min(1, -yy * 6));
+    skyC.push(ctmp.r, ctmp.g, ctmp.b);
+  }
+  skyG.setAttribute('color', new THREE.Float32BufferAttribute(skyC, 3));
+  world.add(new THREE.Mesh(skyG, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, toneMapped: false })));
+  var sunC = document.createElement('canvas'); sunC.width = sunC.height = 256;
+  (function () {
+    var x = sunC.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,232,190,1)'); g.addColorStop(0.1, 'rgba(255,214,150,0.95)'); g.addColorStop(0.28, 'rgba(255,170,95,0.3)'); g.addColorStop(1, 'rgba(255,150,70,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  })();
+  var sunTex = new THREE.CanvasTexture(sunC); sunTex.encoding = THREE.sRGBEncoding;
+  var sun = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+  sun.position.set(0, 6, -170); world.add(sun);
+
+  world.add(new THREE.HemisphereLight(0x8fb0d8, 0x2a2118, 0.5));
+  var dir = new THREE.DirectionalLight(0xffc48a, 1.35); dir.position.set(-30, 12, 10); world.add(dir);
+
+  var bgStudio = new THREE.Color(0x050506), bgWorld = C(0x0b0e13), fog = new THREE.FogExp2(C(0x2a2320), 0.021);
+
+  /* ---------- Camera paths ---------- */
+  function V(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
+  function curve(arr) { return new THREE.CatmullRomCurve3(arr.map(V), false, 'catmullrom', 0.5); }
+  var sPos = curve([[2.8, 1.6, 5.8], [1.5, 1.5, 3.6], [0.4, 1.46, 1.9], [-0.15, 1.44, 0.8], [-0.29, 1.434, 0.1]]);
+  var sLook = curve([[0.2, 1.15, 0], [0, 1.25, 0], [-0.12, 1.4, 0], [-0.25, 1.43, 0], [-0.29, 1.434, -1]]);
+  var wPos = curve([[-0.29, 1.43, -0.2], [-0.4, 1.0, -9], [0.6, 0.5, -24], [0, 0.0, -40], [-0.8, 0.5, -56], [0.5, 1.4, -72], [0, 2.8, -92]]);
+  var wLook = curve([[-0.29, 1.3, -6], [-0.2, 0.6, -18], [0.2, 0.2, -34], [-0.2, 0.1, -50], [0.1, 0.5, -66], [0.2, 1.6, -84], [0, 4.2, -130]]);
+  var P = new THREE.Vector3(), L = new THREE.Vector3();
+
+  function setSize() {
+    var w = frameEl.clientWidth, h = frameEl.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 1 ? 62 : 38;
+    camera.updateProjectionMatrix();
+  }
+
+  var lastScreen = -1;
+  function render(sp, now) {
+    var inWorld = sp >= CROSS;
+    studio.visible = !inWorld; world.visible = inWorld;
+    scene.background = inWorld ? bgWorld : bgStudio;
+    scene.fog = inWorld ? fog : null;
+    var u = inWorld ? (sp - CROSS) / (1 - CROSS) : sp / CROSS;
+    u = clamp(u, 0, 1);
+    var e = 0.5 * u + 0.5 * smooth(u);
+    (inWorld ? wPos : sPos).getPoint(e, P);
+    (inWorld ? wLook : sLook).getPoint(e, L);
+    var t = now / 1000, d = (forced === null && !reduce) ? 1 : 0;
+    P.x += d * (Math.sin(t * 0.9) * 0.008 + Math.sin(t * 1.7) * 0.004) * (inWorld ? 3 : 1);
+    P.y += d * (Math.sin(t * 1.1 + 1) * 0.006) * (inWorld ? 3 : 1);
+    camera.position.copy(P);
+    camera.lookAt(L);
+    if (!inWorld && now - lastScreen > 60) { drawScreen(forced === null ? t : 1.5); lastScreen = now; }
+    renderer.render(scene, camera);
+  }
+
+  setSize();
+  window.addEventListener('resize', function () { setSize(); sp = -1; });
+
+  var sp = -1, lastT = performance.now();
+  function progress() {
+    if (forced !== null) return forced;
+    var r = film.getBoundingClientRect();
+    return clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1);
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var r = film.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) { lastT = now; return; }
+    var p = progress(), dt = Math.min((now - lastT) / 1000, 0.1);
+    lastT = now;
+    var before = sp;
+    if (sp < 0 || reduce) sp = p; else sp += (p - sp) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(p - sp) < 0.0002) sp = p;
+    updateUI(sp);
+    if (sp !== before || sp < CROSS) render(sp, now);
+  }
+
+  if (forced !== null) {
+    sp = forced; updateUI(sp); render(sp, 1500);
+  } else {
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
